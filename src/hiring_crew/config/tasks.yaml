@@ -1,0 +1,214 @@
+resume_analysis_task:
+  description: >
+    You have been provided with the following inputs:
+    - Raw resume text: {resume_text}
+    - Job description: {job_description}
+
+    Your task is to read the resume carefully and extract a complete, structured
+    candidate profile. Do not evaluate, score, or form opinions — only extract facts.
+
+    Specifically, you must:
+    1. Extract full education history (degrees, institutions, graduation years,
+       fields of study, honours if mentioned).
+    2. Extract complete work history (company names, job titles, dates, locations,
+       responsibilities, achievements, team sizes if mentioned, technologies used).
+    3. Identify all skills explicitly mentioned (technical skills, tools, languages,
+       frameworks, methodologies, soft skills).
+    4. Determine the candidate's seniority level based on years of experience,
+       job titles held, and scope of responsibilities.
+    5. Map career progression — is the candidate moving upward, laterally, or
+       inconsistently? Describe the trajectory.
+    6. Identify any gaps in employment (dates, duration, unexplained absences).
+    7. Flag any inconsistencies (dates that don't add up, vague descriptions,
+       unexplained title downgrades, or suspiciously inflated language).
+    8. Note any certifications, publications, open source contributions, or
+       side projects mentioned.
+
+    Output format: A clean structured report with clearly labelled sections.
+    No bullet-point soup — write in organized, readable sections.
+    Do not include any personal identifiers beyond what is professionally relevant.
+  expected_output: >
+    A structured Candidate Profile Report containing:
+    - Candidate Summary (2-3 sentences overview)
+    - Education History (structured list)
+    - Work Experience (chronological, structured)
+    - Skills Inventory (categorized: technical, tools, methodologies, soft skills)
+    - Seniority Assessment (junior / mid / senior / lead / principal with justification)
+    - Career Progression Analysis (trajectory description)
+    - Employment Gaps (if any, with dates and duration)
+    - Inconsistencies & Flags (if any)
+    - Certifications & Additional Achievements
+  agent: resume_analysis_agent
+
+skill_evaluation_task:
+  description: >
+    You have access to:
+    - The Candidate Profile Report produced by the Resume Analysis Agent
+    - The original job description: {job_description}
+
+    Your task is to perform a rigorous skill matching analysis. Do not re-read
+    the raw resume — use only the structured profile provided.
+
+    Specifically, you must:
+    1. Extract all required skills from the job description (split into:
+       must-have / critical skills, preferred / nice-to-have skills, and
+       implicit skills that the role clearly demands even if unstated).
+    2. For each required skill, determine whether the candidate demonstrates it,
+       and at what depth (beginner / intermediate / expert), based on evidence
+       in their profile (not just whether they listed the keyword).
+    3. Identify critical skill gaps — must-have skills the candidate clearly lacks.
+    4. Identify partial matches — skills the candidate has but at insufficient depth.
+    5. Flag any outdated or deprecated technologies the candidate relies on heavily
+       that may indicate skill staleness.
+    6. Assign an overall Skill Match Score from 0-100 with justification.
+    7. Provide a Skills Gap Summary that is specific and actionable.
+
+    Be precise. "Knows Python" is not acceptable — cite the evidence
+    (e.g., "Used Python for building ETL pipelines at Company X for 3 years,
+    suggesting intermediate-to-expert level").
+  expected_output: >
+    A Skill Evaluation Report containing:
+    - Job Requirements Breakdown (must-have, preferred, implicit skills listed)
+    - Skill Match Matrix (each required skill vs. candidate evidence and depth rating)
+    - Critical Skill Gaps (skills missing that are essential to the role)
+    - Partial Skill Matches (skills present but at insufficient depth)
+    - Outdated Technology Flags (if any)
+    - Overall Skill Match Score (0-100) with written justification
+    - Skills Gap Summary (concise, actionable paragraph)
+  agent: skill_evaluation_agent
+
+bias_fairness_task:
+  description: >
+    You have access to:
+    - The Candidate Profile Report (from Resume Analysis Agent)
+    - The Skill Evaluation Report (from Skill Evaluation Agent)
+    - The original job description: {job_description}
+    - Optional company values (if provided): {company_values}
+
+    Your task is to conduct a thorough bias and fairness audit of all prior outputs.
+    You are not re-evaluating the candidate — you are auditing the evaluation itself.
+
+    Specifically, you must:
+    1. Scan the Candidate Profile Report for any language, framing, or emphasis
+       that could reflect bias based on gender, age, ethnicity, name origin,
+       educational institution prestige, or non-traditional career paths.
+    2. Scan the Skill Evaluation Report for scoring patterns that may penalize:
+       - Employment gaps that could be parental leave or caregiving
+       - Non-linear career paths that show breadth rather than conventional progression
+       - Self-taught or bootcamp credentials vs. traditional degrees
+       - Candidates from under-resourced institutions or geographies
+    3. Check whether the job description itself contains biased language
+       (e.g., "rockstar", "ninja", "culture fit", age-coded language) and flag it.
+    4. Verify that the Skill Match Score is based purely on demonstrated competence
+       and not on proxy indicators (school name, company brand, etc.).
+    5. If bias is detected, document it clearly: what it is, where it appears,
+       why it is problematic, and how the score or language should be adjusted.
+    6. If no bias is detected, state that explicitly with your reasoning.
+    7. Apply any score adjustments with clear written justification.
+    8. Produce a Fairness Certification statement for the evaluation.
+
+    You are the ethical backbone of this system. Be thorough, precise, and fair
+    in both directions — do not over-correct or introduce reverse bias.
+  expected_output: >
+    A Bias & Fairness Audit Report containing:
+    - Audit Scope & Methodology (brief description of what was reviewed)
+    - Findings: Candidate Profile Review (bias detected or clear — with specifics)
+    - Findings: Skill Evaluation Review (bias detected or clear — with specifics)
+    - Findings: Job Description Review (biased language or clear)
+    - Score Adjustments (if any — what was changed, from what to what, and why)
+    - Language Corrections (if any — original language vs. recommended language)
+    - Fairness Certification Statement (a clear declaration of evaluation integrity)
+    - Bias Risk Level: LOW / MEDIUM / HIGH with justification
+  agent: bias_fairness_agent
+
+interview_design_task:
+  description: >
+    You have access to:
+    - The Candidate Profile Report
+    - The Skill Evaluation Report (including all gap analysis)
+    - The Bias & Fairness Audit Report
+    - The job description: {job_description}
+
+    Your task is to design a structured, targeted interview plan for this specific
+    candidate for this specific role. Generic questions are not acceptable.
+
+    Specifically, you must:
+    1. Design 3-4 Technical Questions that directly probe the candidate's
+       identified skill gaps or test depth in their claimed areas of expertise.
+       Each question must reference a specific finding from the Skill Evaluation Report.
+    2. Design 3-4 Behavioural Questions (STAR format) that probe for competencies
+       critical to the role and that explore areas of uncertainty in the candidate's
+       history (gaps, short tenures, career pivots, scope of leadership, etc.).
+    3. Design 2-3 Situational / Case Questions specific to the role's domain
+       and level of seniority.
+    4. For each question, provide:
+       - The question itself (clear, specific, legally compliant)
+       - The competency or gap it targets
+       - What a Strong answer looks like (3-4 sentences)
+       - What an Average answer looks like (2-3 sentences)
+       - What a Weak answer looks like (2-3 sentences)
+    5. Design an overall Interview Evaluation Rubric with weighted criteria.
+    6. Add Interviewer Guidance Notes — what the interviewer should watch for
+       based on this specific candidate's profile and flags.
+
+    All questions must be legally compliant — no questions about age, family
+    status, nationality, health, or any protected characteristic.
+  expected_output: >
+    A Structured Interview Plan containing:
+    - Interview Overview (role, candidate summary, key focus areas)
+    - Technical Questions (3-4 questions, each with competency target + scoring rubric)
+    - Behavioural Questions (3-4 STAR-format questions, each with scoring rubric)
+    - Situational / Case Questions (2-3 questions, each with scoring rubric)
+    - Overall Interview Evaluation Rubric (weighted criteria table)
+    - Interviewer Guidance Notes (candidate-specific red flags and green flags to probe)
+  agent: interview_design_agent
+
+hiring_decision_task:
+  description: >
+    You have access to all prior agent outputs:
+    - Candidate Profile Report (Resume Analysis Agent)
+    - Skill Evaluation Report with Skill Match Score (Skill Evaluation Agent)
+    - Bias & Fairness Audit Report with any score adjustments (Bias & Fairness Agent)
+    - Structured Interview Plan (Interview Design Agent)
+    - Job description: {job_description}
+    - Optional company values: {company_values}
+
+    Your task is to make the final hiring recommendation and produce a complete,
+    human-readable Hiring Decision Report. This is not a rubber stamp — you must
+    critically evaluate all agent outputs and apply your own senior judgment.
+
+    Specifically, you must:
+    1. Produce a Candidate Scorecard with scores across 4-5 dimensions
+       (e.g., Technical Fit, Experience Relevance, Career Trajectory, Risk Profile,
+       Cultural / Values Alignment if company values were provided).
+       Use the bias-adjusted scores from the Fairness Agent as your baseline.
+    2. Write a Strengths Summary — the top 3-5 genuine strengths of this candidate
+       for this specific role, with evidence.
+    3. Write a Weaknesses & Risk Flags section — the top 3-5 areas of concern,
+       with specific evidence and an assessment of how critical each risk is.
+    4. State a clear Final Recommendation: HIRE / NO-HIRE / CONDITIONAL HIRE
+       (conditional hire means: hire if specific conditions are met, e.g.,
+       a probation milestone, a required certification, etc.).
+    5. Write a Decision Justification (minimum 3 paragraphs) in plain language
+       that explains the reasoning behind the decision, how strengths were weighed
+       against risks, and what specifically tipped the scales.
+    6. If CONDITIONAL HIRE: state the exact conditions that must be met.
+    7. If NO-HIRE: state whether the candidate should be reconsidered in future
+       and under what circumstances.
+    8. Add a Next Steps section for the hiring team.
+
+    Write as a senior professional would write — precise, fair, and fully
+    explainable to HR, legal, and executive leadership.
+  expected_output: >
+    A Final Hiring Decision Report containing:
+    - Executive Summary (3-4 sentences: who the candidate is, what the role is,
+      and what the recommendation is)
+    - Candidate Scorecard (dimensional scores with brief justification per dimension)
+    - Strengths Summary (top strengths with evidence)
+    - Weaknesses & Risk Flags (top risks with evidence and severity rating)
+    - Final Recommendation: HIRE / NO-HIRE / CONDITIONAL HIRE
+    - Decision Justification (3+ paragraphs of clear, human-readable reasoning)
+    - Conditions (if CONDITIONAL HIRE)
+    - Future Consideration Notes (if NO-HIRE)
+    - Next Steps for the Hiring Team
+  agent: hiring_manager_agent
